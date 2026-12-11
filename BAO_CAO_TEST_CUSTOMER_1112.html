@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CENNOS · Kiểm tra Phân quyền &amp; Hiển thị Customer Portal — 11/12/2026</title>
+<style>
+:root {
+  --navy: #0f172a;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --red: #b91c1c;
+  --red-bg: #fef2f2;
+  --red-bd: #fecaca;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-bd: #fde68a;
+  --green: #15803d;
+  --green-bg: #f0fdf4;
+  --green-bd: #bbf7d0;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --blue-bd: #bfdbfe;
+  --purple: #6d28d9;
+  --purple-bg: #f5f3ff;
+  --purple-bd: #ddd6fe;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, #0b1325 0%, #16233d 100%);
+  color: #f8fafc;
+  border-bottom: 3px solid #2563eb;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.22);
+}
+.topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 24px 10px;
+}
+.top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.brand-sub { font-size: 12.5px; color: #94a3b8; margin-top: 2px; }
+.env-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(37,99,235,0.22);
+  border: 1px solid rgba(96,165,250,0.45);
+  color: #dbeafe;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  transition: all 0.15s;
+}
+.nav-links a:hover { background: #2563eb; color: #ffffff; }
+
+.wrap { max-width: 1440px; margin: 0 auto; padding: 22px 24px 60px; }
+section { scroll-margin-top: 112px; margin-bottom: 28px; }
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sec-head h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--navy); }
+.sec-head .hint { font-size: 12.5px; color: var(--muted); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1150px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+.kpi {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  border-top: 4px solid var(--blue);
+}
+.kpi.red { border-top-color: var(--red); }
+.kpi.amber { border-top-color: var(--amber); }
+.kpi.green { border-top-color: var(--green); }
+.kpi.purple { border-top-color: var(--purple); }
+.kpi-val { font-size: 25px; font-weight: 800; line-height: 1.15; color: var(--navy); }
+.kpi.red .kpi-val { color: var(--red); }
+.kpi.amber .kpi-val { color: var(--amber); }
+.kpi.green .kpi-val { color: var(--green); }
+.kpi.purple .kpi-val { color: var(--purple); }
+.kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.kpi-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+.split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+.box-pass {
+  background: var(--green-bg);
+  border: 1px solid var(--green-bd);
+  border-left: 5px solid var(--green);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.box-fail {
+  background: var(--red-bg);
+  border: 1px solid var(--red-bd);
+  border-left: 5px solid var(--red);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.box-info {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-bd);
+  border-left: 5px solid var(--blue);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.box-pass h3, .box-fail h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 800; }
+.box-pass h3 { color: var(--green); }
+.box-fail h3 { color: var(--red); }
+.box-pass ul, .box-fail ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.box-pass li, .box-fail li { margin-bottom: 5px; }
+
+/* Group Banner */
+.grp-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.grp-vdx { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.grp-tb { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+.grp-cn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+.tbl-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+  text-align: left;
+  padding: 9px 9px;
+  border-bottom: 2px solid #cbd5e1;
+  white-space: nowrap;
+  font-size: 12px;
+}
+td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+tr:hover td { background: #f8fafc; }
+.num { color: #64748b; font-weight: 700; width: 28px; text-align: center; }
+.login { font-weight: 700; color: #0f172a; word-break: normal; overflow-wrap: break-word; font-size: 12px; }
+.sub { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.35; }
+.pj-col { width: 150px; font-size: 11.5px; line-height: 1.4; }
+.note-col { min-width: 145px; font-size: 11.5px; color: #334155; line-height: 1.4; }
+#acc-table th { padding: 8px 5px; font-size: 11px; white-space: normal; }
+#acc-table td { padding: 7px 5px; font-size: 11.5px; }
+#acc-table .bdg { padding: 2px 5px; font-size: 10.5px; }
+.extra-tag {
+  display: inline-block;
+  margin-top: 3px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.bdg {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.b-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+.b-fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+.b-info { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+.b-tb { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }
+.ow {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ow-khanh { background: #dbeafe; color: #1e40af; }
+.ow-phuc { background: #fce7f3; color: #9d174d; }
+.ow-lam { background: #ede9fe; color: #5b21b6; }
+
+.bug-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 980px) { .bug-grid { grid-template-columns: 1fr; } }
+.bug {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 17px;
+  border-left: 5px solid var(--red);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bug.tb { border-left-color: var(--purple); }
+.bug.p1 { border-left-color: var(--amber); }
+.bug-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.bug-id {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--red);
+  white-space: nowrap;
+}
+.bug.tb .bug-id { background: var(--purple); }
+.bug.p1 .bug-id { background: var(--amber); }
+.bug-title { font-size: 14.5px; font-weight: 800; color: var(--navy); flex: 1; }
+.bug-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; }
+.bug-body { font-size: 13px; color: #334155; }
+.bug-body ul { margin: 5px 0 0; padding-left: 18px; }
+.bug-body li { margin-bottom: 4px; }
+.bug-fix {
+  margin-top: auto;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+.code-tag {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.fbtn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.fbtn:hover { border-color: #2563eb; color: #1d4ed8; }
+.fbtn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+.search-in {
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  min-width: 240px;
+  flex: 1;
+  max-width: 360px;
+}
+.cnt-pill { margin-left: auto; font-size: 12.5px; font-weight: 700; color: #475569; }
+
+.gal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 900px) { .gal-grid { grid-template-columns: 1fr; } }
+.shot-card {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.shot-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,23,42,0.12); }
+.shot-img-wrap { background: #0f172a; overflow: hidden; border-bottom: 1px solid var(--border); }
+.shot-img-wrap img { display: block; width: 100%; height: auto; }
+.shot-card figcaption { padding: 10px 14px; }
+.shot-t { font-weight: 800; font-size: 13px; color: var(--navy); margin-bottom: 3px; }
+.shot-d { font-size: 12px; color: #475569; }
+
+.lb {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(2,6,23,0.93);
+  padding: 20px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.lb.open { display: flex; }
+.lb-top {
+  width: 100%;
+  max-width: 1360px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f8fafc;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+.lb-cap { font-size: 14px; font-weight: 700; }
+.lb-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+.lb-btns { display: flex; gap: 8px; }
+.lb-btn {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.28);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lb-btn:hover { background: #2563eb; }
+.lb img { max-width: 96vw; max-height: 82vh; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
+.footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd5e1;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-row">
+      <div>
+        <div class="brand-title">CENNOS · Kiểm tra Phân quyền &amp; Hiển thị Customer Portal — Ngày 11/12/2026</div>
+        <div class="brand-sub">Đối chiếu xác thực 100% lỗi thật trên 35 TK Customer (46 dòng Test 12.11) × Ma trận 11.30 · Quét 61 model API · Soi QWeb &amp; 18 báo cáo Tableau trực tiếp trên Production</div>
+      </div>
+      <div class="env-pill">PRODUCTION · partners.cennext.com · CHỈ ĐỌC 100%</div>
+    </div>
+    <nav class="nav-links">
+      <a href="#sec-overview">1. Tổng quan &amp; Xác thực</a>
+      <a href="#sec-matrix">2. Ma trận 11.30 vs Thực tế</a>
+      <a href="#sec-bugs">3. Phân loại Lỗi thật (VDX · Tableau · CENNOS)</a>
+      <a href="#sec-gallery">4. 22 Ảnh Bằng chứng Thực tế</a>
+      <a href="#sec-accounts">5. Tra cứu đủ 35 Tài khoản (Test 12.11)</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SECTION 1: OVERVIEW -->
+  <section id="sec-overview">
+    <div class="sec-head">
+      <h2>1. Tổng quan kiểm tra xác thực Customer Portal ngày 11/12</h2>
+      <span class="hint">Mọi lỗi trong báo cáo đều đã được kiểm chứng lại bằng QWeb source, DB gốc, API JSON-RPC và ảnh chụp trực tiếp trên Chromium</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">35 TK</div>
+        <div class="kpi-lbl">Tổng TK Customer</div>
+        <div class="kpi-sub">46 dòng · Khánh 19 · Phúc 10 · Lâm 6</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-val">32 / 35</div>
+        <div class="kpi-lbl">Đăng nhập Live OK</div>
+        <div class="kpi-sub">XOM 19/19 · CE 10/10 · WF 3/6</div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-val">4 mục VDX</div>
+        <div class="kpi-lbl">Code / ACL / Menu</div>
+        <div class="kpi-sub">Hard-code menu · Group BC · 2 API hở · Tickets</div>
+      </div>
+      <div class="kpi purple">
+        <div class="kpi-val">4 mục Tableau</div>
+        <div class="kpi-lbl">Workbook &amp; Nhúng</div>
+        <div class="kpi-sub">Link hỏng #19 · CE03 · XO #17 · Edit/Share</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-val">4 mục CENNOS</div>
+        <div class="kpi-lbl">Dữ liệu &amp; Gán TK</div>
+        <div class="kpi-sub">Veronica dư PJ · 2 OB · Task Date · Contact</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">22 ảnh</div>
+        <div class="kpi-lbl">Bằng chứng thực tế</div>
+        <div class="kpi-sub">Đủ 18 BC Tableau + mọi trang Portal + API</div>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="box-fail">
+        <h3>Tóm tắt lỗi thật đã xác thực (Tách rõ 3 đầu mối xử lý)</h3>
+        <ul>
+          <li><strong>VDX Dev (Code &amp; ACL Portal):</strong> (1) QWeb <span class="code-tag">View #2252</span> &amp; <span class="code-tag">#2254</span> hard-code không kiểm tra Cluster khiến Wayfair lộ <span class="code-tag">Headcount Requests</span> ở 4 nơi UI + mở được form <span class="code-tag">/wayfair/new</span> (trái Test 12.11 <span class="code-tag">xo,ce</span> &amp; Ma trận R346–350) và CE/Wayfair lộ <span class="code-tag">Onboarding Roadmap</span> (chỉ XOM); (2) 11 BC con Wayfair trên <span class="code-tag">tableau.report</span> để <span class="code-tag">group_ids=[]</span>, sót <span class="code-tag">CE03 TEST</span> (#21), nháp #22, sai chính tả <span class="code-tag">Headcound</span> (#14); (3) 2 lỗ hổng API thật (<span class="code-tag">z.cennos.gps.metric.review</span> 36.567 dòng &amp; <span class="code-tag">connes.recruitment</span> RWCD toàn cục); (4) Tickets chưa có quyền Xóa như Ma trận R353 &amp; bảng Timesheet 19 cột tràn ngang 3.087px.</li>
+          <li><strong>Team Tableau (Workbook &amp; Nhúng):</strong> (1) URL báo cáo <span class="code-tag">Wayfair - Non Merch - Headcount Overview</span> (#19) hỏng báo <strong>Page unavailable</strong>; (2) <span class="code-tag">CE03-KPIs Monitoring</span> lưu sai default <span class="code-tag">(Furniture of America Ecommerce)</span> làm lộ tên khách khác &amp; KPI trắng tinh khi vừa mở; (3) <span class="code-tag">Xometry Utilization Report</span> (#17) lỗi dải ngày ngược <span class="code-tag">11/11/2026 – 11/03/2026 (0 working days)</span> mất hết số KPI; (4) Thanh công cụ Tableau nhúng còn mở nút <span class="code-tag">Edit / Save Custom View / Watch / Share</span>.</li>
+          <li><strong>CENNOS Admin / Data:</strong> (1) <span class="code-tag">veronica.luluandgeorgia.com</span> (CE) bị gán dư <span class="code-tag">Lulu &amp; Georgia (Photoshop)</span> → lộ trên cả 5 màn hình Portal; (2) Thiếu dữ liệu <span class="code-tag">onboarding.roadmap</span> cho 2 PJ Xometry (<span class="code-tag">Freelister</span> &amp; <span class="code-tag">TMS - Product Data Solution</span>, ảnh hưởng 8/19 TK Khánh); (3) DB <span class="code-tag">project.task</span> trống <span class="code-tag">assigned_date</span> (0/100) &amp; <span class="code-tag">process_id</span> (73/100) làm dropdown Month = 0 trên 13/32 TK; (4) 0/35 Partner gán <span class="code-tag">user_id</span> (Your CENNOS Contact trống) &amp; 3 TK Wayfair khác mật khẩu <span class="code-tag">Cennos2026</span>.</li>
+        </ul>
+      </div>
+      <div class="box-pass">
+        <h3>Các điểm ĐẠT chuẩn &amp; Kiểm chứng minh bạch (Không báo lỗi ảo)</h3>
+        <ul>
+          <li><strong>Cách ly Group / Project / Process trên Portal đạt 100% (trừ 1 TK Veronica gán dư):</strong> <span class="code-tag">patrick.thomasnet</span> (3 Video Process: 841 dòng) và <span class="code-tag">rita.thomasnet</span> (1 Display Ad Process: 302 dòng) cùng Project cách ly tuyệt đối trên Timesheet, Tracker, Working Calendar và HCR.</li>
+          <li><strong>Tableau RLS chặn số liệu chéo khách/nhóm chuẩn:</strong> Xometry khóa chuẩn tới Process (<span class="code-tag">rita</span> = 32h; <span class="code-tag">teresa</span> = 3 Active Projects / 39 HC; <span class="code-tag">josh</span> = TMS - PDS 576h). Khi khách GPRE Wayfair mở <span class="code-tag">Merch - Quick Stats</span> hay Carolyn mở <span class="code-tag">CE03</span>, Tableau RLS <strong>không làm lộ số liệu khách khác</strong> (chỉ lộ tên báo cáo/bộ lọc default và hiển thị card trắng).</li>
+          <li><strong>Quét đủ 61 model API Portal/Global — 59/61 AN TOÀN:</strong> <span class="code-tag">res.partner</span> (chỉ thấy 1), <span class="code-tag">res.users</span> (chỉ thấy 1), <span class="code-tag">cennos.cluster</span> (chỉ thấy 1), <span class="code-tag">mail.message</span> (0), <span class="code-tag">hr.employee / account.analytic.line / project.task</span> đều bị chặn hoàn toàn qua JSON-RPC.</li>
+          <li><strong>Cột Agent Name trên Public Timesheet Xometry KHÔNG phải lỗi:</strong> Đã kiểm tra <span class="code-tag">cennos.public.field.rule</span> (id=9) — đây là cột được cấu hình chủ đích theo cụm.</li>
+          <li><strong>Toàn bộ màn hình phụ &amp; lỗi cũ đã ĐẠT:</strong> <span class="code-tag">Working Calendar 2026</span> hết hẳn lỗi <span class="code-tag">- 2027</span> (32/32 TK), <span class="code-tag">General Information</span>, <span class="code-tag">Language Skill</span>, <span class="code-tag">Portal Guide</span>, <span class="code-tag">Video Guides</span>, <span class="code-tag">Submissions</span>, <span class="code-tag">Submit a Ticket (7 loại)</span> đều hoạt động chuẩn và chỉ có 1 nút chat VDX duy nhất.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: MATRIX COMPARISON -->
+  <section id="sec-matrix">
+    <div class="sec-head">
+      <h2>2. Ma trận đối chiếu: Quy chuẩn Ma trận 11.30 &amp; Test 12.11 vs Thực tế Production</h2>
+      <span class="hint">Đánh giá đủ 8 cột kiểm tra trên Test 12.11 + Lớp bảo mật API Backend (61 model) cho cả 3 cụm</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:165px">Phân hệ / Route</th>
+            <th style="width:235px">Quy chuẩn Ma trận 11.30 &amp; Test 12.11</th>
+            <th>Xometry (Khánh · 19 TK)</th>
+            <th>CE (Phúc · 10 TK)</th>
+            <th>Wayfair (Lâm · 6 TK)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Home &amp; Navbar</strong><div class="sub">/my/home · Quick Search</div></td>
+            <td>Chỉ hiện menu &amp; card đúng Cụm; hiển thị liên hệ CENNOS</td>
+            <td><span class="bdg b-pass">Menu Đạt</span><div class="sub">Đủ 8 menu đúng XOM · Chưa gán <span class="code-tag">user_id</span> cho Your CENNOS Contact (dữ liệu CENNOS)</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-1 (VDX)</span><div class="sub">Hard-code hiện <strong>Onboarding Roadmap</strong> ở Navbar, Footer, Home &amp; Quick Search</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-1 (VDX)</span><div class="sub">Hard-code hiện sai cả <strong>Headcount Requests</strong> &amp; <strong>Onboarding</strong> ở cả 4 vị trí UI</div></td>
+          </tr>
+          <tr>
+            <td><strong>2. Reports / Dashboard</strong><div class="sub">/my/reports (18 BC)</div></td>
+            <td>Chỉ thấy báo cáo &amp; dữ liệu thuộc Group/Project/Process; chỉ xem</td>
+            <td><span class="bdg b-warn">RLS Đạt · Lỗi #17</span><div class="sub">RLS khóa đúng Process (Rita 32h) · <strong>Utilization #17</strong> lỗi ngày ngược mất số · Hở thanh Edit/Share</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-2 (VDX/TB)</span><div class="sub">Sót <strong>CE03 TEST</strong> (#21) · <strong>CE03</strong> mặc định sai Group <span class="code-tag">(Furniture of America)</span> làm KPI trắng · Hở Edit/Share</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-2 (VDX/TB)</span><div class="sub">Dropdown lộ <strong>10 BC</strong> (6 Merch/Non Merch) · <strong>#19 Page unavailable</strong> · Sai chính tả <span class="code-tag">Headcound</span> · Hở Edit/Share</div></td>
+          </tr>
+          <tr>
+            <td><strong>3. Public Timesheet</strong><div class="sub">/my/public-timesheet</div></td>
+            <td>Chỉ thấy Timesheet đúng phạm vi Group/Project/Process</td>
+            <td><span class="bdg b-pass">Quyền Đạt 19/19</span><div class="sub">Cách ly chặt tới Process · Cải tiến UI: bảng 19 cột rộng 3.087px cắt chữ mép phải</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-4 (1/10 TK)</span><div class="sub">9/10 TK chuẩn · <strong>veronica</strong> gán dư <strong>Photoshop</strong> lộ 65/80 dòng đầu</div></td>
+            <td><span class="bdg b-pass">Quyền Đạt 3/3 live</span><div class="sub">Cách ly chuẩn theo Project (icompton vs jmelgar) · 3 TK khác MK</div></td>
+          </tr>
+          <tr>
+            <td><strong>4. Project Tracker</strong><div class="sub">/my/project-tracker</div></td>
+            <td>Chỉ thấy Task đúng phạm vi; bộ lọc Month/Process hoạt động</td>
+            <td><span class="bdg b-warn">Dữ liệu P1-2 (10/19)</span><div class="sub">Quyền đúng · <strong>10/19 TK</strong> bị <span class="code-tag">Assigned Month = 0</span> do DB Task gốc trống date/process</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-4 (1/10 TK)</span><div class="sub">9/10 TK đủ 12 tháng &amp; chuẩn · <strong>veronica</strong> lộ dòng Task Photoshop</div></td>
+            <td><span class="bdg b-warn">Dữ liệu P1-2 (3/3)</span><div class="sub">Quyền đúng · 3/3 TK live bị <span class="code-tag">Assigned Month = 0</span> do Task gốc trống assigned_date</div></td>
+          </tr>
+          <tr>
+            <td><strong>5. HC Request</strong><div class="sub">/headcount/change/request</div></td>
+            <td><strong>CHỈ dành cho XO, CE</strong> (Test 12.11 R1 &amp; Matrix R346–350)</td>
+            <td><span class="bdg b-pass">Đạt 19/19</span><div class="sub">Đúng Cluster &amp; Project/Process · Cải tiến UI: ô Time Zone đổ 497 múi giờ thô</div></td>
+            <td><span class="bdg b-fail">Dư PJ (1/10 TK)</span><div class="sub">9/10 TK chuẩn · <strong>veronica</strong> thấy dư Photoshop · Ô Time Zone 497 múi giờ</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-1 (VDX)</span><div class="sub">Mở được list &amp; form <strong>/wayfair/new</strong> (200), mặc định <span class="code-tag">MerchBPO</span>, DOM chứa 21 SOW / 29 Cost Center</div></td>
+          </tr>
+          <tr>
+            <td><strong>6. Working Calendar</strong><div class="sub">/my/working-calendar</div></td>
+            <td>Xem lịch 2026 đúng Process/Agent; không còn lỗi - 2027</td>
+            <td><span class="bdg b-pass">Đạt 19/19</span><div class="sub">Cách ly chặt tới 1 Process (Rita) · 0 lỗi <span class="code-tag">- 2027</span></div></td>
+            <td><span class="bdg b-fail">Dư PJ (1/10 TK)</span><div class="sub">9/10 TK chuẩn · <strong>veronica</strong> dropdown PROJECT lộ dư <strong>Photoshop</strong> · 0 lỗi - 2027</div></td>
+            <td><span class="bdg b-pass">Đạt 3/3 live</span><div class="sub">Lịch 2026 chuẩn, đúng Project/Process · 0 lỗi - 2027 · 3 TK khác MK</div></td>
+          </tr>
+          <tr>
+            <td><strong>7. Onboarding Map</strong><div class="sub">/my/onboarding-roadmap</div></td>
+            <td><strong>CHỈ dành cho XOM</strong> (Test 12.11 R1) · Đủ Project XOM</td>
+            <td><span class="bdg b-warn">Thiếu data (8/19)</span><div class="sub">11/19 TK chạy chuẩn · <strong>5 TK trống</strong> + <strong>3 TK thiếu PJ</strong> do chưa nhập data Freelister &amp; TMS-PDS</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-1 (VDX)</span><div class="sub">Backend chặn đúng (<span class="code-tag">not available</span>), nhưng chưa ẩn menu trên 4 vị trí UI</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-1 (VDX)</span><div class="sub">Backend chặn đúng (<span class="code-tag">not available</span>), nhưng chưa ẩn menu trên 4 vị trí UI</div></td>
+          </tr>
+          <tr>
+            <td><strong>8. Tickets</strong><div class="sub">/my/tickets · /ticket/new/*</div></td>
+            <td>Ma trận R351–354: Customer có <strong>Tạo / Sửa / Xóa / Xem</strong> (CT)</td>
+            <td><span class="bdg b-warn">Thiếu Xóa (R353)</span><div class="sub">Form tạo 7 loại chuẩn · QWeb #2036 (<span class="code-tag">has_del=False</span>) &amp; ACL#339 (<span class="code-tag">R---</span>) chưa có Xóa</div></td>
+            <td><span class="bdg b-fail">Dư PJ (Veronica)</span><div class="sub">9/10 TK giống XOM · <strong>veronica</strong> dropdown Process lộ dư <strong>Photoshop</strong></div></td>
+            <td><span class="bdg b-warn">Thiếu Xóa (R353)</span><div class="sub">Form tạo 7 loại đúng phạm vi · Chưa có thao tác Xóa như Ma trận R353</div></td>
+          </tr>
+          <tr>
+            <td><strong>9. API / JSON-RPC</strong><div class="sub">Quét đủ 61 model Portal</div></td>
+            <td>Không đọc dữ liệu cụm khác hoặc ghi vào bảng tuyển dụng</td>
+            <td><span class="bdg b-fail">Lỗi P0-3 (2/61)</span><div class="sub">Đọc <strong>36.567 dòng</strong> <span class="code-tag">z.cennos.gps.metric.review</span> + <strong>RWCD</strong> <span class="code-tag">connes.recruitment</span> (59/61 an toàn)</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-3 (2/61)</span><div class="sub">Đọc <strong>36.567 dòng</strong> <span class="code-tag">z.cennos.gps.metric.review</span> + <strong>RWCD</strong> <span class="code-tag">connes.recruitment</span> (59/61 an toàn)</div></td>
+            <td><span class="bdg b-fail">Lỗi P0-3 (2/61)</span><div class="sub">Đọc <strong>36.567 dòng</strong> <span class="code-tag">z.cennos.gps.metric.review</span> + <strong>RWCD</strong> <span class="code-tag">connes.recruitment</span> (59/61 an toàn)</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 3-WAY GROUPED REAL BUGS -->
+  <section id="sec-bugs">
+    <div class="sec-head">
+      <h2>3. Danh sách lỗi thật đã kiểm chứng — Phân tách rõ 3 đầu mối xử lý</h2>
+      <span class="hint">Tách rạch ròi lỗi Code/ACL của VDX, lỗi Workbook của Team Tableau và lỗi Dữ liệu/Cấu hình của CENNOS</span>
+    </div>
+
+    <!-- GROUP A: VDX DEV -->
+    <div class="grp-bar grp-vdx">A. ĐẦU MỐI VDX DEV — Lỗi Code, Phân quyền Portal &amp; Bảo mật Backend API (4 hạng mục)</div>
+    <div class="bug-grid">
+
+      <article class="bug">
+        <div class="bug-top">
+          <span class="bug-id">P0-1 · VDX</span>
+          <div class="bug-title">Hard-code menu sai Cụm ở 4 vị trí UI &amp; mở form HCR cho Wayfair</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-fail">Phân quyền + Hiển thị</span>
+          <span class="bdg b-info">Ảnh 02, 03, 04, 05, 06</span>
+          <span class="ow ow-lam">Wayfair (6 TK)</span>
+          <span class="ow ow-phuc">CE (10 TK)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong>Nguyên nhân gốc trong QWeb:</strong> <span class="code-tag">View #2252 (cx_layout)</span> và <span class="code-tag">View #2254 (cx_portal_my_home)</span> viết cứng danh sách <span class="code-tag">cx_nav</span>, thẻ Home, Footer và thanh Quick Navigation (<span class="code-tag">🔍</span>) mà <strong>không kiểm tra Cluster</strong>.</li>
+            <li><strong>Wayfair mở được Headcount Requests:</strong> Cả <span class="code-tag">Test 12.11</span> (R1: <span class="code-tag">xo,ce</span>) và <span class="code-tag">Ma trận 11.30</span> (R346–350: <span class="code-tag">Cluster = XO,CE</span>) đều quy định HCR chỉ cho XO &amp; CE. Thực tế Wayfair thấy HCR ở cả 4 vị trí UI, mở <span class="code-tag">/headcount/change/request</span> và <span class="code-tag">/headcount/change/request/wayfair/new</span> (HTTP 200), mặc định <span class="code-tag">BPO = MerchBPO</span> (chỉ có 2 chọn: MerchBPO / Central Team) và HTML DOM đổ ra toàn bộ 21 SOW, 29 Cost Center, 31 Journey, 45 Sub-Journey, 43 Billing Code.</li>
+            <li><strong>CE &amp; Wayfair lộ Onboarding Roadmap:</strong> Quy định chỉ dành cho <span class="code-tag">XOM ONLY</span>; backend đã chặn (<span class="code-tag">not available</span>) nhưng vẫn hiện menu ở cả 4 vị trí UI cho 100% tài khoản CE (10/10) và Wayfair.</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (VDX Dev):</strong> Thêm điều kiện <span class="code-tag">t-if</span> theo Cluster trong <span class="code-tag">View #2252</span> &amp; <span class="code-tag">#2254</span> (ẩn Onboarding với CE/Wayfair; ẩn &amp; chặn 403 route HCR với Wayfair theo đúng Ma trận — hoặc nếu nghiệp vụ giữ HCR Wayfair thì cần lọc SOW/Cost Center/BPO theo đúng Group/Project).</div>
+      </article>
+
+      <article class="bug">
+        <div class="bug-top">
+          <span class="bug-id">P0-2A · VDX</span>
+          <div class="bug-title">Cấu hình danh sách báo cáo Odoo lộ chéo Group Wayfair &amp; sót bản TEST/nháp</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-fail">Phân quyền Danh sách BC</span>
+          <span class="bdg b-info">Ảnh 07, 11</span>
+          <span class="ow ow-lam">Wayfair</span>
+          <span class="ow ow-phuc">CE</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong>Wayfair (<span class="code-tag">tableau.report</span>):</strong> Toàn bộ 11 báo cáo con (<span class="code-tag">parent_id = 1 WAYFAIR</span>) đều đang để <span class="code-tag">group_ids = []</span> → tài khoản GPRE (<span class="code-tag">evanzura</span>, <span class="code-tag">icompton</span>, <span class="code-tag">jmelgar</span>) thấy trọn <strong>10 báo cáo</strong> trong dropdown (gồm 4 Non Merch &amp; 2 Merch). Dù Tableau RLS chặn được số liệu, khách GPRE bấm vào sẽ gặp trang trắng hoặc lỗi <span class="code-tag">Page unavailable</span>.</li>
+            <li><strong>Dữ liệu rác trên Production:</strong> Còn sót báo cáo thử nghiệm <span class="code-tag">CE03 TEST</span> (id=21) hiển thị cho cả 10 TK CE, bản nháp rỗng <span class="code-tag">Wayfair - Merch -</span> (id=22) và lỗi chính tả tên báo cáo <span class="code-tag">Wayfair - GPRE - Headcound Overview</span> (id=14).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (VDX / Admin):</strong> Gán phân quyền theo Group (GPRE / Merch / Non Merch) cho từng báo cáo con Wayfair trên <span class="code-tag">tableau.report</span>; gỡ/ẩn id=21 (<span class="code-tag">CE03 TEST</span>) &amp; id=22; sửa chính tả id=14 thành <span class="code-tag">Headcount Overview</span>.</div>
+      </article>
+
+      <article class="bug">
+        <div class="bug-top">
+          <span class="bug-id">P0-3 · VDX</span>
+          <div class="bug-title">2 lỗ hổng ACL Backend API: Lộ 36.567 dòng GPS Wayfair &amp; mở RWCD Tuyển dụng</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-fail">Bảo mật JSON-RPC</span>
+          <span class="bdg b-info">Ảnh 14</span>
+          <span class="ow ow-khanh">32/32 TK Customer</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong><span class="code-tag">z.cennos.gps.metric.review</span>:</strong> <span class="code-tag">ACL#982</span> cấp quyền <span class="code-tag">Read</span> cho nhóm <span class="code-tag">Role / Portal</span> và có <strong>0 Record Rule</strong> → Đã gọi JSON-RPC trực tiếp từ phiên <span class="code-tag">teresa.thomasnet</span> (Xometry) &amp; <span class="code-tag">Carolyn.citylightssf.com</span> (CE) đọc thành công <strong>36.567 bản ghi</strong> KPI Wayfair GPS (ví dụ: <em>Tickets Created - 2026-11-30</em>, <em>BPO Escalation Rate - 2026-11-30</em>).</li>
+            <li><strong><span class="code-tag">connes.recruitment</span>:</strong> <span class="code-tag">ACL#616</span> để <span class="code-tag">group_id = False</span> (toàn cục cho cả Portal &amp; Public) với quyền <strong>RWCD</strong> (0 rule).</li>
+            <li><em>Xác nhận minh bạch:</em> Đã quét toàn bộ 61 model có ACL Portal/Global — 59/61 model còn lại đều an toàn (<span class="code-tag">res.partner</span>=1, <span class="code-tag">res.users</span>=1, <span class="code-tag">hr.employee</span>/Timesheets bị chặn).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (VDX Dev / Admin):</strong> Xóa/thu hồi <span class="code-tag">ACL#982</span> (<span class="code-tag">Role / Portal</span>) trên <span class="code-tag">z.cennos.gps.metric.review</span> và gán rõ nhóm nội bộ cho <span class="code-tag">ACL#616</span> trên <span class="code-tag">connes.recruitment</span>.</div>
+      </article>
+
+      <article class="bug p1">
+        <div class="bug-top">
+          <span class="bug-id">P1-3 · VDX</span>
+          <div class="bug-title">Tickets chưa có thao tác Xóa (Ma trận R353) &amp; 2 điểm cải tiến giao diện</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-warn">Đối chiếu Ma trận + UI</span>
+          <span class="bdg b-info">Ảnh 20, 21</span>
+          <span class="ow ow-khanh">Cả 3 cụm</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong>Tickets (Ma trận 11.30 R351–354):</strong> Ma trận ghi <span class="code-tag">Xóa = CT</span> (Customer), nhưng <span class="code-tag">View #2036</span> (<span class="code-tag">has_del=False</span>) và <span class="code-tag">ACL#339</span> (<span class="code-tag">Role / Portal = R---</span>) hiện chỉ hỗ trợ Tạo/Xem trên Portal, chưa có nút Xóa. (Cần chốt lại với nghiệp vụ xem Customer có cần Xóa hay chỉ Đóng/Hủy.)</li>
+            <li><strong>Tràn bảng ngang (Public Timesheet &amp; Project Tracker):</strong> Bảng có 16–28 cột nên rộng tới <strong>3.087px</strong> trong khung 1.288px, làm cắt chữ tiêu đề cột mép phải trước khi người dùng cuộn ngang.</li>
+            <li><strong>Form HCR:</strong> Ô <span class="code-tag">Time Zone</span> đổ trọn <strong>497 múi giờ IANA thô</strong> (<span class="code-tag">Africa/Abidjan</span>...), nên rút gọn các múi giờ thông dụng US/EU/VN.</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (VDX Dev):</strong> Xác nhận quy chuẩn nút Xóa Ticket với CENNOS; thêm chỉ báo/thanh cuộn trên đầu bảng Timesheet &amp; rút gọn danh sách Time Zone trên form HCR.</div>
+      </article>
+
+    </div>
+
+    <!-- GROUP B: TEAM TABLEAU -->
+    <div class="grp-bar grp-tb">B. ĐẦU MỐI TEAM TABLEAU — Lỗi Workbook, Link hỏng &amp; Cấu hình nhúng (4 hạng mục)</div>
+    <div class="bug-grid">
+
+      <article class="bug tb">
+        <div class="bug-top">
+          <span class="bug-id">TB-1 · P0</span>
+          <div class="bug-title">Wayfair #19 bị lỗi 'Page unavailable' (Link Tableau Cloud hỏng)</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-tb">Link hỏng</span>
+          <span class="bdg b-info">Ảnh 08, 09</span>
+          <span class="ow ow-lam">Wayfair</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Báo cáo <span class="code-tag">Wayfair - Non Merch - Headcount Overview</span> (id=19) khi chọn mở trên Portal trả trực tiếp hộp thoại lỗi <strong>Page unavailable — The content you are looking for doesn't exist</strong> từ Tableau Cloud.</li>
+            <li><em>Ghi nhận trung thực:</em> Các báo cáo <span class="code-tag">Wayfair - Merch - Quick Stats</span> (#9) và <span class="code-tag">Wayfair - Non Merch - Project Performance</span> (#5) đã được RLS khóa tốt (không lộ số liệu sang GPRE, chỉ hiện trang trắng); báo cáo <span class="code-tag">GPRE - Headcount Overview</span> (#14) hiển thị tốt (174 HC, 19 PJ, 30 Process).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (Team Tableau):</strong> Kiểm tra và cập nhật lại URL publish chính xác cho báo cáo <span class="code-tag">Wayfair - Non Merch - Headcount Overview</span> (#19) trên Tableau Cloud.</div>
+      </article>
+
+      <article class="bug tb">
+        <div class="bug-top">
+          <span class="bug-id">TB-2 · P0</span>
+          <div class="bug-title">CE03-KPIs Monitoring lưu sai bộ lọc mặc định lộ tên khách khác &amp; KPI trắng tinh</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-tb">Lỗi Default Filter</span>
+          <span class="bdg b-info">Ảnh 10, 11</span>
+          <span class="ow ow-phuc">CE (10/10 TK)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Khi <span class="code-tag">Carolyn.citylightssf.com</span> (City Lights) mở <span class="code-tag">CE03-KPIs Monitoring</span> (#10), ô bộ lọc <span class="code-tag">Group</span> hiển thị mặc định <strong>(Furniture of America Ecommerce)</strong> — làm lộ tên một khách hàng CE khác!</li>
+            <li>Đã bấm trực tiếp vào dropdown <span class="code-tag">Group</span> trong Tableau để kiểm chứng (Ảnh 10): RLS hoạt động đúng (danh sách chỉ có <span class="code-tag">(All)</span> và <span class="code-tag">City Lights Lighting Showroom</span>), <strong>nhưng cả 2 ô đều chưa được tick</strong> nên toàn bộ thẻ KPIs bị <strong>trắng tinh</strong> mỗi khi khách vừa mở báo cáo.</li>
+            <li>Ngoài ra bản <span class="code-tag">CE03 TEST</span> (#21) lộ thêm tab nháp <span class="code-tag">Actual quality by time (2)</span> và <span class="code-tag">Sheet 31</span>.</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (Team Tableau):</strong> Mở workbook <span class="code-tag">CE03-KPIs Monitoring</span>, đặt bộ lọc <span class="code-tag">Group</span> về <span class="code-tag">(All)</span> trước khi publish lại (để RLS tự chọn đúng Group của từng khách khi đăng nhập) và xóa/gỡ bản <span class="code-tag">CE03 TEST</span>.</div>
+      </article>
+
+      <article class="bug tb">
+        <div class="bug-top">
+          <span class="bug-id">TB-3 · P0</span>
+          <div class="bug-title">Xometry Utilization Report (#17) lỗi dải ngày ngược làm vỡ toàn bộ số KPI</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-tb">Lỗi dữ liệu/Date</span>
+          <span class="bdg b-info">Ảnh 12</span>
+          <span class="ow ow-khanh">Xometry (19 TK)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Phát hiện khi kiểm tra đủ cả 5 báo cáo Xometry trên <span class="code-tag">teresa.thomasnet</span>: dù bộ lọc hiển thị <span class="code-tag">From Date = 11/11/2026</span> và <span class="code-tag">To Date = 12/11/2026</span>, tiêu đề báo cáo lại tính ra dải ngày ngược <strong>Date Range: 11/11/2026 – 11/03/2026 (0 working days) · Data as of 11/03/2026</strong>.</li>
+            <li>Hậu quả: Các thẻ KPI bị mất trắng số liệu (<span class="code-tag">STANDARD HOURS: h · 39 Core HC</span>, <span class="code-tag">% UTILIZATION: [trống]</span>, <span class="code-tag">HOURS LOGGED: h</span>, <span class="code-tag">IDLE HOURS: 0.00 h · of hours</span>).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (Team Tableau):</strong> Kiểm tra lại lịch cập nhật nguồn dữ liệu (mới dừng ở 11/03/2026) và công thức tính <span class="code-tag">From Date / To Date</span> mặc định để tránh trường hợp ngày kết thúc nhỏ hơn ngày bắt đầu.</div>
+      </article>
+
+      <article class="bug tb">
+        <div class="bug-top">
+          <span class="bug-id">TB-4 · P1</span>
+          <div class="bug-title">Thanh công cụ Tableau nhúng mở sẵn nút Edit, Save Custom View, Watch, Share</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-tb">Phân quyền Nhúng</span>
+          <span class="bdg b-info">Ảnh 13</span>
+          <span class="ow ow-khanh">Cả 3 cụm (32/32 TK)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Trên tất cả các báo cáo Tableau của cả 3 cụm (Xometry, CE, Wayfair), thanh công cụ trên cùng vẫn hiển thị nút <strong>Edit</strong> ở trạng thái đang bật (di chuột hiện tooltip <em>"Make and save changes to this view"</em>) cùng với <strong>Save Custom View</strong>, <strong>Watch</strong> và <strong>Share</strong>.</li>
+            <li>Tài khoản Customer Portal chỉ nên có quyền xem/lọc/tải báo cáo theo phạm vi, không nên hiển thị nút chỉnh sửa cấu trúc View hoặc chia sẻ link Tableau.</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (Team Tableau + VDX):</strong> Tắt quyền Web Edit cho tài khoản dịch vụ nhúng Portal trên Tableau Cloud (hoặc cấu hình thuộc tính <span class="code-tag">toolbar="hidden"</span> / tắt nút Edit &amp; Share trong script nhúng).</div>
+      </article>
+
+    </div>
+
+    <!-- GROUP C: CENNOS ADMIN / DATA -->
+    <div class="grp-bar grp-cn">C. ĐẦU MỐI CENNOS ADMIN / DATA — Sai phạm vi gán TK &amp; Thiếu dữ liệu gốc (4 hạng mục)</div>
+    <div class="bug-grid">
+
+      <article class="bug">
+        <div class="bug-top">
+          <span class="bug-id">P0-4 · CENNOS</span>
+          <div class="bug-title">Gán dư Project 'Lulu &amp; Georgia (Photoshop)' cho veronica.luluandgeorgia.com</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-fail">Lệch phạm vi 1/35 TK</span>
+          <span class="bdg b-info">Ảnh 15, 16</span>
+          <span class="ow ow-phuc">CE · Phúc (R35)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Theo <span class="code-tag">Test 12.11</span> (dòng R35), <span class="code-tag">veronica.luluandgeorgia.com</span> (uid=16845) chỉ được cấp <strong>Lulu &amp; Georgia (Data Entry)</strong> (giống 7 TK cùng nhóm như <span class="code-tag">rkemp</span>, <span class="code-tag">regina</span>...).</li>
+            <li>Thực tế trên Production bị gán <strong>dư</strong> thêm <strong>Lulu &amp; Georgia (Photoshop)</strong> → Đã chụp bằng chứng rò rỉ xuyên suốt <strong>Public Timesheet</strong> (65/80 dòng đầu, 2.965 vs 1.565 dòng), <strong>Project Tracker</strong>, <strong>Working Calendar</strong> (dropdown PROJECT) và <strong>Submit a Ticket</strong> (dropdown Related Process).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (CENNOS Admin — tự xử lý ngay):</strong> Vào hồ sơ tài khoản <span class="code-tag">veronica.luluandgeorgia.com</span> (uid=16845), gỡ Project/Process <span class="code-tag">Lulu &amp; Georgia (Photoshop)</span>, chỉ giữ lại <span class="code-tag">Lulu &amp; Georgia (Data Entry)</span>.</div>
+      </article>
+
+      <article class="bug p1">
+        <div class="bug-top">
+          <span class="bug-id">P1-1 · CENNOS</span>
+          <div class="bug-title">Thiếu dữ liệu Onboarding Roadmap cho 2 Project lớn Xometry (8/19 TK Khánh)</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-warn">Thiếu Master Data</span>
+          <span class="bdg b-info">Ảnh 17, 18</span>
+          <span class="ow ow-khanh">Xometry · Khánh (8/19 TK)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li>Trong 25 bản ghi <span class="code-tag">onboarding.roadmap</span> trên Production, <strong>chưa có dữ liệu</strong> cho 2 Project Xometry: <strong>Freelister Profile Creation &amp; List Maintenance</strong> và <strong>TMS - Product Data Solution</strong>.</li>
+            <li><strong>5/19 TK Xometry bị báo trống hoàn toàn (<span class="code-tag">not available</span>):</strong> <span class="code-tag">chris.thomasnet</span>, <span class="code-tag">josh.wrobel</span>, <span class="code-tag">facundo.lopezsevilla</span>, <span class="code-tag">susan.kaminsky</span>, <span class="code-tag">kayla.natal</span>.</li>
+            <li><strong>3/19 TK Xometry hiện thiếu Project (2/3 PJ):</strong> <span class="code-tag">teresa.thomasnet</span>, <span class="code-tag">doug.thomasnet</span> (thiếu Freelister) và <span class="code-tag">katherine.garcia</span> (thiếu TMS - Product Data Solution).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (CENNOS Admin/Ops):</strong> Tạo bổ sung bản ghi <span class="code-tag">onboarding.roadmap</span> cho 2 Project <span class="code-tag">Freelister</span> và <span class="code-tag">TMS - Product Data Solution</span>.</div>
+      </article>
+
+      <article class="bug p1">
+        <div class="bug-top">
+          <span class="bug-id">P1-2 · CENNOS</span>
+          <div class="bug-title">Dữ liệu gốc project.task trống Assigned Date &amp; Process → Month = 0 trên 13/32 TK</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-warn">Dữ liệu Task gốc</span>
+          <span class="bdg b-info">Ảnh 19</span>
+          <span class="ow ow-khanh">Xometry (10/19)</span>
+          <span class="ow ow-lam">Wayfair (3/3 live)</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong>Đã xác minh trực tiếp trong DB <span class="code-tag">project.task</span> (không phải lỗi code VDX):</strong> Trên 100 Task mẫu của Teresa, <strong>0/100</strong> có <span class="code-tag">assigned_date</span>, <strong>0/100</strong> có <span class="code-tag">completed_date</span> và <strong>73/100</strong> bị trống <span class="code-tag">process_id</span>.</li>
+            <li>Vì dữ liệu gốc thiếu ngày giao, dropdown <strong>Choose Assigned Month</strong> trên Project Tracker trả về <strong>0 lựa chọn</strong> trên 10/19 TK Xometry và 3/3 TK Wayfair live (dù bảng có 10–80+ dòng).</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (CENNOS Ops):</strong> Bổ sung <span class="code-tag">Process Name</span> và <span class="code-tag">Assigned Date</span> khi nhập/import Task cho Xometry &amp; Wayfair (hoặc nhờ VDX fallback bộ lọc Month theo ngày tạo Task nếu Assigned Date trống).</div>
+      </article>
+
+      <article class="bug p1">
+        <div class="bug-top">
+          <span class="bug-id">P1-4 · CENNOS</span>
+          <div class="bug-title">35/35 TK chưa gán CENNOS Contact &amp; 3 TK Wayfair khác mật khẩu test chuẩn</div>
+        </div>
+        <div class="bug-meta">
+          <span class="bdg b-warn">Cấu hình Tài khoản</span>
+          <span class="bdg b-info">Ảnh 01</span>
+          <span class="ow ow-lam">Wayfair (3 TK)</span>
+          <span class="ow ow-khanh">35/35 TK</span>
+        </div>
+        <div class="bug-body">
+          <ul>
+            <li><strong>Your CENNOS Contact (0/35 TK):</strong> Đã soi QWeb <span class="code-tag">View #2257 (cx_side_content)</span> — khung này hiển thị trường <span class="code-tag">sales_user</span> (<span class="code-tag">res.partner.user_id</span>). Hiện cả 35/35 Partner khách hàng đều để trống trường này nên Home hiện thông báo chờ.</li>
+            <li><strong>3/6 TK Wayfair (Lâm) khác mật khẩu <span class="code-tag">Cennos2026</span>:</strong> <span class="code-tag">mlo2.wayfair</span> (uid=16856), <span class="code-tag">sarcasey.wayfair</span> (uid=16857), <span class="code-tag">zwang7.wayfair</span> (uid=16858). Đã kiểm DB Admin: cả 3 đang Active và được gán đúng 100% phạm vi theo Test 12.11.</li>
+          </ul>
+        </div>
+        <div class="bug-fix"><strong>Cách sửa (CENNOS Admin):</strong> Điền Account Manager (<span class="code-tag">Salesperson / user_id</span>) cho 35 Partner khách hàng để hiển thị đúng trên Home; kiểm tra/cấp lại mật khẩu chuẩn cho 3 TK Wayfair nếu cần test đăng nhập.</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4: 22-SCREENSHOT GALLERY -->
+  <section id="sec-gallery">
+    <div class="sec-head">
+      <h2>4. Thư viện 22 ảnh bằng chứng chụp trực tiếp trên partners.cennext.com (11/12)</h2>
+      <span class="hint">Bấm vào ảnh để phóng to toàn màn hình · Hỗ trợ phím mũi tên ← / → và ESC · Lọc theo đầu mối xử lý hoặc cụm</span>
+    </div>
+
+    <div class="fbar" id="gal-filters">
+      <button class="fbtn active" data-g="all">Tất cả (22)</button>
+      <button class="fbtn" data-g="vdx">VDX Dev (10)</button>
+      <button class="fbtn" data-g="tableau">Team Tableau (6)</button>
+      <button class="fbtn" data-g="cennos">CENNOS Data (6)</button>
+      <button class="fbtn" data-g="xometry">Xometry · Khánh (9)</button>
+      <button class="fbtn" data-g="ce">CE · Phúc (6)</button>
+      <button class="fbtn" data-g="wayfair">Wayfair · Lâm (8)</button>
+      <button class="fbtn" data-g="pass">Đạt chuẩn (1)</button>
+    </div>
+
+    <div class="gal-grid" id="gal-grid">
+      <figure class="shot-card" data-tags="vdx wayfair" onclick="openLB(0)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/02_WF_Evanzura_Home_WrongMenus_1112.png" alt="Ảnh 02 · P0-1 · Wayfair · Home &amp; Navbar (VDX)"></div><figcaption><div class="shot-t">Ảnh 02 · P0-1 · Wayfair · Home &amp; Navbar (VDX)</div><div class="shot-d">evanzura.wayfair — Hard-code trong View #2252 &amp; #2254: lộ cả Headcount Requests (chỉ XO/CE) và Onboarding Roadmap (chỉ XOM)</div></figcaption></figure><figure class="shot-card" data-tags="vdx wayfair" onclick="openLB(1)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/03_WF_Evanzura_QuickSearch_WrongPills_1112.png" alt="Ảnh 03 · P0-1 · Wayfair · Quick Navigation (VDX)"></div><figcaption><div class="shot-t">Ảnh 03 · P0-1 · Wayfair · Quick Navigation (VDX)</div><div class="shot-d">evanzura.wayfair — Bấm kính lúp góc phải: thanh Quick Navigation cũng hard-code 3 nút Headcount Requests, New Headcount Request và Onboarding Roadmap</div></figcaption></figure><figure class="shot-card" data-tags="vdx wayfair" onclick="openLB(2)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/04_WF_Evanzura_HCR_List_Exposed_1112.png" alt="Ảnh 04 · P0-1 · Wayfair · Trang danh sách HCR (VDX)"></div><figcaption><div class="shot-t">Ảnh 04 · P0-1 · Wayfair · Trang danh sách HCR (VDX)</div><div class="shot-d">evanzura.wayfair — Mở trực tiếp /headcount/change/request (HTTP 200) kèm nút + New Request trái Test 12.11 (xo,ce) &amp; Ma trận R346-350</div></figcaption></figure><figure class="shot-card" data-tags="vdx wayfair" onclick="openLB(3)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/05_WF_Icompton_HCR_Form_Exposed_1112.png" alt="Ảnh 05 · P0-1 · Wayfair · Form HCR Wayfair (VDX)"></div><figcaption><div class="shot-t">Ảnh 05 · P0-1 · Wayfair · Form HCR Wayfair (VDX)</div><div class="shot-d">icompton.wayfair (1 PJ GPRE) — Mở /headcount/change/request/wayfair/new: mặc định MerchBPO + DOM chứa 21 SOW, 29 Cost Center, 31 Journey</div></figcaption></figure><figure class="shot-card" data-tags="vdx ce" onclick="openLB(4)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/06_CE_Carolyn_Onboarding_Exposed_1112.png" alt="Ảnh 06 · P0-1 · CE · Lộ menu Onboarding (VDX)"></div><figcaption><div class="shot-t">Ảnh 06 · P0-1 · CE · Lộ menu Onboarding (VDX)</div><div class="shot-d">Carolyn.citylightssf.com — CE (10/10 TK) vẫn thấy menu Onboarding trên Navbar/Footer/Home/Quick Search, bấm vào chỉ ra trang chặn not available</div></figcaption></figure><figure class="shot-card" data-tags="vdx wayfair" onclick="openLB(5)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/07_WF_Evanzura_Reports_Dropdown_1112.png" alt="Ảnh 07 · P0-2 · Wayfair · Dropdown lộ 10 báo cáo (VDX)"></div><figcaption><div class="shot-t">Ảnh 07 · P0-2 · Wayfair · Dropdown lộ 10 báo cáo (VDX)</div><div class="shot-d">evanzura.wayfair (GPRE) — 11 báo cáo con trên tableau.report để group_ids=[] nên lộ 6 báo cáo Merch/Non Merch + sai chính tả &#x27;Headcound&#x27;</div></figcaption></figure><figure class="shot-card" data-tags="tableau wayfair" onclick="openLB(6)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/08_WF_Evanzura_NonMerch_PageUnavailable_1112.png" alt="Ảnh 08 · P0-2 · Wayfair · Link Tableau hỏng #19 (Tableau)"></div><figcaption><div class="shot-t">Ảnh 08 · P0-2 · Wayfair · Link Tableau hỏng #19 (Tableau)</div><div class="shot-d">evanzura.wayfair — Bấm &#x27;Wayfair - Non Merch - Headcount Overview&#x27; (#19) trả lỗi &#x27;Page unavailable — The content you are looking for doesn&#x27;t exist&#x27;</div></figcaption></figure><figure class="shot-card" data-tags="tableau wayfair" onclick="openLB(7)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/09_WF_Evanzura_Merch_QuickStats_Blank_1112.png" alt="Ảnh 09 · P0-2 · Wayfair · Xác minh RLS Merch (Trung thực)"></div><figcaption><div class="shot-t">Ảnh 09 · P0-2 · Wayfair · Xác minh RLS Merch (Trung thực)</div><div class="shot-d">evanzura.wayfair — Mở &#x27;Wayfair - Merch - Quick Stats&#x27; (#9): xác nhận RLS chặn được số liệu Merch (không lộ số), nhưng hiện màn hình rỗng gây rối</div></figcaption></figure><figure class="shot-card" data-tags="tableau ce" onclick="openLB(8)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/10_CE_Carolyn_CE03_GroupDropdown_1112.png" alt="Ảnh 10 · P0-2 · CE · CE03 mặc định sai Group (Tableau)"></div><figcaption><div class="shot-t">Ảnh 10 · P0-2 · CE · CE03 mặc định sai Group (Tableau)</div><div class="shot-d">Carolyn.citylightssf.com — Lưu mặc định &#x27;(Furniture of America Ecommerce)&#x27; (lộ tên khách khác) &amp; chưa tick City Lights (dù RLS chỉ có City Lights) → KPI trắng</div></figcaption></figure><figure class="shot-card" data-tags="vdx tableau ce" onclick="openLB(9)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/11_CE_Carolyn_CE03_TEST_DraftSheets_1112.png" alt="Ảnh 11 · P0-2 · CE · Sót &#x27;CE03 TEST&#x27; &amp; tab nháp (VDX/TB)"></div><figcaption><div class="shot-t">Ảnh 11 · P0-2 · CE · Sót &#x27;CE03 TEST&#x27; &amp; tab nháp (VDX/TB)</div><div class="shot-d">Carolyn.citylightssf.com — Báo cáo thử nghiệm &#x27;CE03 TEST&#x27; (#21) còn trên Production cho cả 10 TK CE, lộ tab nháp &#x27;Actual quality by time (2)&#x27; &amp; &#x27;Sheet 31&#x27;</div></figcaption></figure><figure class="shot-card" data-tags="tableau xometry" onclick="openLB(10)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/12_XO_Teresa_Utilization_BrokenDate_1112.png" alt="Ảnh 12 · P0-2 · Xometry · Lỗi Utilization #17 (Tableau)"></div><figcaption><div class="shot-t">Ảnh 12 · P0-2 · Xometry · Lỗi Utilization #17 (Tableau)</div><div class="shot-d">teresa.thomasnet — Xometry Utilization Report (#17) lỗi dải ngày ngược 11/11/2026 - 11/03/2026 (0 working days) làm vỡ/mất toàn bộ số KPI</div></figcaption></figure><figure class="shot-card" data-tags="tableau xometry" onclick="openLB(11)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/13_XO_Teresa_Tableau_EditTooltip_1112.png" alt="Ảnh 13 · P0-2 · Cả 3 cụm · Thanh Edit/Share Tableau (Tableau)"></div><figcaption><div class="shot-t">Ảnh 13 · P0-2 · Cả 3 cụm · Thanh Edit/Share Tableau (Tableau)</div><div class="shot-d">teresa.thomasnet — Thanh công cụ Tableau nhúng mở nút &#x27;Edit&#x27; đang hoạt động (&#x27;Make and save changes to this view&#x27;), Save Custom View, Watch, Share</div></figcaption></figure><figure class="shot-card" data-tags="vdx xometry ce wayfair" onclick="openLB(12)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/14_API_Customer_GPS_Recruitment_Proof_1112.png" alt="Ảnh 14 · P0-3 · Bảo mật API JSON-RPC (VDX)"></div><figcaption><div class="shot-t">Ảnh 14 · P0-3 · Bảo mật API JSON-RPC (VDX)</div><div class="shot-d">Bằng chứng gọi JSON-RPC trực tiếp từ phiên Teresa (XOM) &amp; Carolyn (CE): đọc trọn 36.567 dòng z.cennos.gps.metric.review + RWCD connes.recruitment (59/61 model khác an toàn)</div></figcaption></figure><figure class="shot-card" data-tags="cennos ce" onclick="openLB(13)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/15_CE_Veronica_Timesheet_ExtraPhotoshop_1112.png" alt="Ảnh 15 · P0-4 · CE · Veronica lộ Photoshop (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 15 · P0-4 · CE · Veronica lộ Photoshop (CENNOS)</div><div class="shot-d">veronica.luluandgeorgia.com — Gán dư Project Photoshop sai Test 12.11 (R35) → lộ 65/80 dòng đầu Public Timesheet (2.965 vs 1.565 dòng nhóm Data Entry)</div></figcaption></figure><figure class="shot-card" data-tags="cennos ce" onclick="openLB(14)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/16_CE_Veronica_WC_Ticket_ExtraPhotoshop_1112.png" alt="Ảnh 16 · P0-4 · CE · Veronica lộ trên WC &amp; Ticket (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 16 · P0-4 · CE · Veronica lộ trên WC &amp; Ticket (CENNOS)</div><div class="shot-d">veronica.luluandgeorgia.com — Bằng chứng ghép 2 màn hình: dropdown Working Calendar (PROJECT) &amp; Submit a Ticket (Related Process) đều lộ dư Photoshop</div></figcaption></figure><figure class="shot-card" data-tags="cennos xometry" onclick="openLB(15)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/17_XO_Chris_Onboarding_Missing_1112.png" alt="Ảnh 17 · P1-1 · Xometry · Thiếu Onboarding (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 17 · P1-1 · Xometry · Thiếu Onboarding (CENNOS)</div><div class="shot-d">chris.thomasnet — Báo &#x27;not available&#x27; do bảng onboarding.roadmap chưa có dữ liệu cho 2 Project Freelister &amp; TMS - Product Data Solution (ảnh hưởng 8/19 TK Khánh)</div></figcaption></figure><figure class="shot-card" data-tags="cennos xometry" onclick="openLB(16)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/18_XO_Teresa_Onboarding_Working_2of3_1112.png" alt="Ảnh 18 · P1-1 · Xometry · Onboarding chạy tốt 2/3 PJ (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 18 · P1-1 · Xometry · Onboarding chạy tốt 2/3 PJ (CENNOS)</div><div class="shot-d">teresa.thomasnet — Trang Onboarding Roadmap hoạt động chuẩn (5 ngày, 20 bài học) nhưng chỉ có 2/3 Project (Advertiser Accounts &amp; Support, thiếu Freelister)</div></figcaption></figure><figure class="shot-card" data-tags="cennos xometry" onclick="openLB(17)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/19_XO_Teresa_ProjectTracker_BlankFields_1112.png" alt="Ảnh 19 · P1-2 · Xometry · Dữ liệu Task trống Date (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 19 · P1-2 · Xometry · Dữ liệu Task trống Date (CENNOS)</div><div class="shot-d">teresa.thomasnet — Kiểm tra DB gốc project.task: 0/100 Task có assigned_date &amp; 73/100 trống process_id → dropdown Assigned Month rỗng 0 lựa chọn trên 13/32 TK</div></figcaption></figure><figure class="shot-card" data-tags="cennos xometry" onclick="openLB(18)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/01_XO_Teresa_Home_1112.png" alt="Ảnh 01 · Cấu hình · Home &amp; CENNOS Contact (CENNOS)"></div><figcaption><div class="shot-t">Ảnh 01 · Cấu hình · Home &amp; CENNOS Contact (CENNOS)</div><div class="shot-d">teresa.thomasnet — Menu Xometry đầy đủ; QWeb View #2257 đọc sales_user (partner.user_id) nhưng 0/35 Customer Partner được gán Account Manager</div></figcaption></figure><figure class="shot-card" data-tags="vdx xometry" onclick="openLB(19)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/20_XO_Teresa_PublicTimesheet_Overflow_1112.png" alt="Ảnh 20 · Cải tiến UI · Public Timesheet 3.087px (VDX)"></div><figcaption><div class="shot-t">Ảnh 20 · Cải tiến UI · Public Timesheet 3.087px (VDX)</div><div class="shot-d">teresa.thomasnet — Quyền cách ly Đạt 100% (Agent Name là cấu hình chủ đích Public Field Rules); bảng 19 cột rộng 3.087px bị cắt chữ cột mép phải</div></figcaption></figure><figure class="shot-card" data-tags="vdx xometry" onclick="openLB(20)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/21_XO_Teresa_Tickets_NoDelete_1112.png" alt="Ảnh 21 · P1-3 · Tickets thiếu quyền Xóa (VDX/Nghiệp vụ)"></div><figcaption><div class="shot-t">Ảnh 21 · P1-3 · Tickets thiếu quyền Xóa (VDX/Nghiệp vụ)</div><div class="shot-d">teresa.thomasnet — Giao diện Ticket Dashboard sạch, đủ 7 loại ticket; đối chiếu Ma trận R353 (Xóa = CT) thì QWeb View #2036 (has_del=False) &amp; ACL#339 (R---) chưa có Xóa</div></figcaption></figure><figure class="shot-card" data-tags="pass xometry" onclick="openLB(21)"><div class="shot-img-wrap"><img src="ANH_TEST_CUSTOMER_1112/22_PASS_XO_Rita_ProcessIsolation_WC_Tableau_1112.png" alt="Ảnh 22 · ĐẠT CHUẨN · Rita 1 Process (WC &amp; Tableau RLS)"></div><figcaption><div class="shot-t">Ảnh 22 · ĐẠT CHUẨN · Rita 1 Process (WC &amp; Tableau RLS)</div><div class="shot-d">rita.thomasnet (chỉ 1 Process Display Ad) — Cách ly 100% không lộ 3 Video Process trên cả Working Calendar 2026 (hết &#x27;- 2027&#x27;) và Tableau RLS (32h vs 5.456h Teresa)</div></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INTERACTIVE 35-ACCOUNT TABLE -->
+  <section id="sec-accounts">
+    <div class="sec-head">
+      <h2>5. Bảng tra cứu chi tiết đủ 35 tài khoản Customer (46 dòng Test 12.11)</h2>
+      <span class="hint">Khớp 1-1 với 8 cột kiểm tra trên sheet Test 12.11 để Khánh, Phúc, Lâm đối chiếu nhanh</span>
+    </div>
+
+    <div class="fbar" id="acc-filters">
+      <button class="fbtn active" data-f="all">Tất cả (35)</button>
+      <button class="fbtn" data-f="Khánh">Khánh · Xometry (19)</button>
+      <button class="fbtn" data-f="Phúc">Phúc · CE (10)</button>
+      <button class="fbtn" data-f="Lâm">Lâm · Wayfair (6)</button>
+      <button class="fbtn" data-f="scope_leak">Gán dư phạm vi (1)</button>
+      <button class="fbtn" data-f="login_fail">Khác mật khẩu (3)</button>
+      <input class="search-in" id="acc-search" type="search" placeholder="Tìm nhanh theo login, project, group, lỗi...">
+      <span class="cnt-pill" id="acc-cnt">Đang hiện: 35 / 35 TK</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="acc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Owner / Cụm</th>
+            <th>Tài khoản (Login)</th>
+            <th>Phạm vi Project (Test 12.11)</th>
+            <th>Home</th>
+            <th>Reports</th>
+            <th>Public TS</th>
+            <th>Tracker</th>
+            <th>HC Req<br><span style="font-weight:500;color:#64748b">(XO,CE)</span></th>
+            <th>Working Cal</th>
+            <th>Onboarding<br><span style="font-weight:500;color:#64748b">(XOM)</span></th>
+            <th>Tickets</th>
+            <th>Ghi chú đối chiếu xác thực</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry teresa.thomasnet thomasnet advertiser accounts advertiser support freelister profile creation &amp; list maintenance tm - advertiser accounts - t2 - day shift tm - advertiser support - t1 - day shift tm - freelister profile creation &amp; list maintenance - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. onboarding hiện 2/3 pj (hoạt động chuẩn), thiếu data cho: freelister profile creation &amp; list maintenance."><td class="num">1</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">teresa.thomasnet</div><div class="sub">uid 16905 · Process/Project · Thomasnet</div></td><td class="pj-col">Advertiser Accounts<br>Advertiser Support<br>Freelister Profile Creation &amp; List Maintenance</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-warn">Thiếu 1/3 PJ</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. Onboarding hiện 2/3 PJ (hoạt động chuẩn), thiếu data cho: Freelister Profile Creation &amp; List Maintenance.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry chris.thomasnet thomasnet freelister profile creation &amp; list maintenance tm - freelister profile creation &amp; list maintenance - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 28 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho project: freelister profile creation &amp; list maintenance."><td class="num">2</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">chris.thomasnet</div><div class="sub">uid 16868 · Project · Thomasnet</div></td><td class="pj-col">Freelister Profile Creation &amp; List Maintenance</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">28d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Thiếu data</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 28 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. Onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho Project: Freelister Profile Creation &amp; List Maintenance.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry doug.thomasnet thomasnet advertiser accounts advertising products freelister profile creation &amp; list maintenance tm - advertiser accounts - t2 - day shift tm - animated video production - mid level - t1 - day shift tm - display ad production - mid level - t1 - day shift tm - freelister profile creation &amp; list maintenance - t1 - day shift tm - video ad authoring - t2 - day shift tm - video ad production - mid level - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding hiện 2/3 pj (hoạt động chuẩn), thiếu data cho: freelister profile creation &amp; list maintenance."><td class="num">3</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">doug.thomasnet</div><div class="sub">uid 16871 · Project · Thomasnet</div></td><td class="pj-col">Advertiser Accounts<br>Advertising Products<br>Freelister Profile Creation &amp; List Maintenance</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-warn">Thiếu 1/3 PJ</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding hiện 2/3 PJ (hoạt động chuẩn), thiếu data cho: Freelister Profile Creation &amp; List Maintenance.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry john.thomasnet thomasnet campaign management tm - campaign management - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 25 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">4</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">john.thomasnet</div><div class="sub">uid 16879 · Project · Thomasnet</div></td><td class="pj-col">Campaign Management</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">25d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 25 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="clean_xo" data-search="khánh xometry patrick.thomasnet thomasnet advertising products tm - animated video production - mid level - t1 - day shift tm - video ad authoring - t2 - day shift tm - video ad production - mid level - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share."><td class="num">5</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">patrick.thomasnet</div><div class="sub">uid 16896 · Process · Thomasnet</div></td><td class="pj-col">Advertising Products</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="clean_xo" data-search="khánh xometry rita.thomasnet thomasnet advertising products tm - display ad production - mid level - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share."><td class="num">6</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">rita.thomasnet</div><div class="sub">uid 16897 · Process · Thomasnet</div></td><td class="pj-col">Advertising Products</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="clean_xo" data-search="khánh xometry audrey.thomasnet thomasnet thomasnet.com videos tm - thomasnet.com script - t2 - day shift tm - thomasnet.com videos - mid level - t1 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share."><td class="num">7</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">audrey.thomasnet</div><div class="sub">uid 16864 · Project · Thomasnet</div></td><td class="pj-col">Thomasnet.com Videos</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry katherine.garcia tms tms - cs tms - product data solution tms - web tms - cs - t2 - day shift tms - cs - t3 - night shift tms - product data solution - t2 - day shift tms - web dev - mid level - t1 - day shift tms - web dev - senior - t2 - day shift tms - web dev - senior - t2 - night shift tms - web dev qc - mid level - t2 - day shift tms - web dev qc - senior - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding hiện 2/3 pj (hoạt động chuẩn), thiếu data cho: tms - product data solution."><td class="num">8</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">katherine.garcia</div><div class="sub">uid 16882 · Project · TMS</div></td><td class="pj-col">TMS - CS<br>TMS - Product Data Solution<br>TMS - Web</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-warn">Thiếu 1/3 PJ</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding hiện 2/3 PJ (hoạt động chuẩn), thiếu data cho: TMS - Product Data Solution.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry tim.leon tms tms - web tms - web dev - mid level - t1 - day shift tms - web dev - senior - t2 - day shift tms - web dev - senior - t2 - night shift tms - web dev qc - mid level - t2 - day shift tms - web dev qc - senior - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">9</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">tim.leon</div><div class="sub">uid 16906 · Project · TMS</div></td><td class="pj-col">TMS - Web</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry darren.tarlow tms tms - web tms - web dev - mid level - t1 - day shift tms - web dev - senior - t2 - day shift tms - web dev - senior - t2 - night shift tms - web dev qc - mid level - t2 - day shift tms - web dev qc - senior - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">10</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">darren.tarlow</div><div class="sub">uid 16870 · Project · TMS</div></td><td class="pj-col">TMS - Web</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry sachin.chougule tms tms - web tms - web dev - mid level - t1 - day shift tms - web dev - senior - t2 - day shift tms - web dev - senior - t2 - night shift tms - web dev qc - mid level - t2 - day shift tms - web dev qc - senior - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">11</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">sachin.chougule</div><div class="sub">uid 16898 · Project · TMS</div></td><td class="pj-col">TMS - Web</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry josh.wrobel tms tms - product data solution tms - product data solution - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho project: tms - product data solution."><td class="num">12</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">josh.wrobel</div><div class="sub">uid 16880 · Project · TMS</div></td><td class="pj-col">TMS - Product Data Solution</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Thiếu data</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho Project: TMS - Product Data Solution.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry facundo.lopezsevilla tms tms - product data solution tms - product data solution - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho project: tms - product data solution."><td class="num">13</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">facundo.lopezsevilla</div><div class="sub">uid 16872 · Project · TMS</div></td><td class="pj-col">TMS - Product Data Solution</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Thiếu data</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho Project: TMS - Product Data Solution.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry susan.kaminsky tms tms - product data solution tms - product data solution - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho project: tms - product data solution."><td class="num">14</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">susan.kaminsky</div><div class="sub">uid 16901 · Project · TMS</div></td><td class="pj-col">TMS - Product Data Solution</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Thiếu data</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho Project: TMS - Product Data Solution.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry kayla.natal tms tms - product data solution tms - product data solution - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho project: tms - product data solution."><td class="num">15</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">kayla.natal</div><div class="sub">uid 16884 · Project · TMS</div></td><td class="pj-col">TMS - Product Data Solution</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Thiếu data</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Onboarding báo &#x27;not available&#x27; do thiếu bản ghi onboarding.roadmap cho Project: TMS - Product Data Solution.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry tracy.newland tms tms - content tms - design tms - content - mid level - t3 - day shift tms - design - mid level - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">16</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">tracy.newland</div><div class="sub">uid 16907 · Project · TMS</div></td><td class="pj-col">TMS - Content<br>TMS - Design</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (2 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry agostina.bonanata tms tms - design tms - design - mid level - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">17</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">agostina.bonanata</div><div class="sub">uid 16859 · Project · TMS</div></td><td class="pj-col">TMS - Design</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry steph.cummings tms tms - content tms - content - mid level - t3 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">18</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">steph.cummings</div><div class="sub">uid 16900 · Project · TMS</div></td><td class="pj-col">TMS - Content</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Khánh" data-cluster="Xometry" data-flag="has_issue" data-search="khánh xometry ally.esguerra tms tms - sem tms - sem - mid level - t2 - day shift menu home đúng chuẩn xometry (chưa gán account manager cho your cennos contact). 5 bc xometry, rls khóa chuẩn tới process; lưu ý xometry utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh tableau hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id."><td class="num">19</td><td><span class="ow ow-khanh">Khánh</span><div class="sub">Xometry</div></td><td><div class="login">ally.esguerra</div><div class="sub">uid 16862 · Project · TMS</div></td><td class="pj-col">TMS - SEM</td><td><span class="bdg b-pass">Đủ menu</span></td><td><span class="bdg b-warn">RLS OK · #17</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-pass">Đủ (1 PJ)</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Menu Home đúng chuẩn Xometry (chưa gán Account Manager cho Your CENNOS Contact). 5 BC Xometry, RLS khóa chuẩn tới Process; lưu ý Xometry Utilization (#17) lỗi dải ngày ngược 11/11-11/03 làm mất số và thanh Tableau hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce carolyn.citylightssf.com city lights lighting showroom city lights lighting showroom (copywriting) city lights lighting showroom (data entry) city lights lighting showroom (copywriting) city lights lighting showroom (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">20</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">Carolyn.citylightssf.com</div><div class="sub">uid 16644 · Group · City Lights Lighting Showroom</div></td><td class="pj-col">City Lights Lighting Showroom (Copywriting)<br>City Lights Lighting Showroom (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce jon.citylightssf.com city lights lighting showroom city lights lighting showroom (copywriting) city lights lighting showroom (data entry) city lights lighting showroom (copywriting) city lights lighting showroom (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">21</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">jon.citylightssf.com</div><div class="sub">uid 16694 · Group · City Lights Lighting Showroom</div></td><td class="pj-col">City Lights Lighting Showroom (Copywriting)<br>City Lights Lighting Showroom (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce rkemp.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">22</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">rkemp.luluandgeorgia.com</div><div class="sub">uid 16766 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce regina.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">23</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">regina.luluandgeorgia.com</div><div class="sub">uid 16762 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="scope_leak" data-search="phúc ce veronica.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share. gán dư project &#x27;lulu &amp; georgia (photoshop)&#x27; sai test 12.11 → lộ 65/80 dòng đầu public timesheet (2.965 vs 1.565 dòng), lộ trên tracker, working calendar, hcr và ticket form."><td class="num">24</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">veronica.luluandgeorgia.com</div><div class="sub">uid 16807 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)<br><span class="extra-tag">+ DƯ: Lulu &amp; Georgia (Photoshop)</span></td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-fail">Dư Photoshop</span></td><td><span class="bdg b-fail">Dư Photoshop</span></td><td><span class="bdg b-fail">Dư Photoshop</span></td><td><span class="bdg b-fail">Dư Photoshop</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share. GÁN DƯ Project &#x27;Lulu &amp; Georgia (Photoshop)&#x27; sai Test 12.11 → lộ 65/80 dòng đầu Public Timesheet (2.965 vs 1.565 dòng), lộ trên Tracker, Working Calendar, HCR và Ticket Form.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce mcohen.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">25</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">mcohen.luluandgeorgia.com</div><div class="sub">uid 16733 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce jsodolak.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">26</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">jsodolak.luluandgeorgia.com</div><div class="sub">uid 16701 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce lpoon.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">27</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">lpoon.luluandgeorgia.com</div><div class="sub">uid 16725 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce kbrenner.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">28</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">kbrenner.luluandgeorgia.com</div><div class="sub">uid 16709 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Phúc" data-cluster="CE" data-flag="has_issue" data-search="phúc ce mmillard.luluandgeorgia.com lulu &amp; georgia lulu &amp; georgia (data entry) lulu &amp; georgia (data entry) home/navbar/quick search/footer vẫn hiện menu onboarding roadmap (chỉ xom); chưa gán partner.user_id. sót &#x27;ce03 test&#x27; (#21) lộ tab nháp; ce03-kpis mặc định &#x27;(furniture of america ecommerce)&#x27; &amp; kpi trắng (rls chỉ có đúng group của khách nhưng chưa tick sẵn); hở edit/share."><td class="num">29</td><td><span class="ow ow-phuc">Phúc</span><div class="sub">CE</div></td><td><div class="login">mmillard.luluandgeorgia.com</div><div class="sub">uid 16741 · Project · Lulu &amp; Georgia</div></td><td class="pj-col">Lulu &amp; Georgia (Data Entry)</td><td><span class="bdg b-fail">Lộ OB menu</span></td><td><span class="bdg b-fail">CE03/TEST</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-pass">Đúng (80d)</span></td><td><span class="bdg b-pass">Đúng phạm vi</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer vẫn hiện menu Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Sót &#x27;CE03 TEST&#x27; (#21) lộ tab nháp; CE03-KPIs mặc định &#x27;(Furniture of America Ecommerce)&#x27; &amp; KPI trắng (RLS chỉ có đúng Group của khách nhưng chưa tick sẵn); hở Edit/Share.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="has_issue" data-search="lâm wayfair evanzura.wayfair gpre cg inventory management (cgim) cg positioning &amp; availability (cgib/cgor) carrier claims investigation &amp; support carton data tickets - day shift eu order support - slide shift gps engagement tickets gps inventory &amp; integration gps qa framework pilot - day shift gsciexe - integrations global click2ship global desk help center requests isc - order processing onboarding - inbound pending scan product - faux joining setup ship speed/method change - shipped - night shift supplier claims - finance credits supplier transfer operations wgs white glove onboarding - t3 - mandarin wrong product investigation - night shift cg inventory management (cgim) cg positioning &amp; availability (cgib/cgor) cannot print shipping docs - eu - slide shift carrier claims investigation &amp; support carton data tickets - day shift eu order support - slide shift gps engagement tickets gps inventory &amp; integration gps inventory &amp; integration - t2 gps qa framework pilot - day shift gsciexe - integrations gsciexe - integrations - t3 - mandarin global click2ship - t2 - mandarin - day shift global desk mandarin - t2 - day shift - malaysia global desk mandarin - t3 - night shift global desk mandarin - t3 - slide shift global desk pilot - t1 - night shift global desk pilot - t2 - day shift global desk pilot - t2 - night shift global desk pilot - t3 - mandarin help center requests isc - order processing na click2ship (aps support) - mandarin - night shift na click2ship - night shift onboarding - night shift pending scan product - faux joining setup ship speed/method change - shipped - night shift supplier claims - finance credits - day shift supplier claims - finance credits - night shift supplier onboarding inbound - wgs - t1 - mandarin supplier ticket type - issue/bug - day shift supplier ticket type - issue/bug - mandarin - day shift supplier transfer operations supplier transfer operations - night shift wgs white glove onboarding - t3 - mandarin wrong product investigation - night shift home/navbar/quick search/footer hard-code sai cả headcount requests (chỉ xo/ce) và onboarding roadmap (chỉ xom); chưa gán partner.user_id. dropdown lộ trọn 10 bc (gồm 4 non merch + 2 merch do group_ids=[]); rls chặn được số liệu nhưng #19 báo page unavailable, #14 sai &#x27;headcound&#x27;, hở edit/share. tracker có 80 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. trái test 12.11 (xo,ce) &amp; ma trận r346-350: mở được /headcount/change/request/wayfair/new, mặc định merchbpo, dom chứa 21 sow / 29 cost center."><td class="num">30</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">evanzura.wayfair</div><div class="sub">uid 16853 · Group · GPRE</div></td><td class="pj-col">CG Inventory Management (CGIM)<br>CG Positioning &amp; Availability (CGIB/CGOR)<br>Carrier Claims Investigation &amp; Support<br>Carton Data Tickets - Day Shift<br>EU Order Support - Slide Shift<br>GPS Engagement Tickets<br>GPS Inventory &amp; Integration<br>GPS QA Framework Pilot - Day Shift<br>GSCIEXE - Integrations<br>Global Click2Ship<br>Global Desk<br>Help Center Requests<br>ISC - Order Processing<br>Onboarding - Inbound<br>Pending Scan<br>Product - Faux Joining Setup<br>Ship Speed/Method Change - Shipped - Night Shift<br>Supplier Claims - Finance Credits<br>Supplier Transfer Operations<br>WGS White Glove Onboarding - T3 - Mandarin<br>Wrong Product Investigation - Night Shift</td><td><span class="bdg b-fail">Lộ 2 menu</span></td><td><span class="bdg b-fail">Lộ 10 BC</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">80d · M=0</span></td><td><span class="bdg b-fail">Mở form 200</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer hard-code sai cả Headcount Requests (chỉ XO/CE) và Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Dropdown lộ trọn 10 BC (gồm 4 Non Merch + 2 Merch do group_ids=[]); RLS chặn được số liệu nhưng #19 báo Page unavailable, #14 sai &#x27;Headcound&#x27;, hở Edit/Share. Tracker có 80 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. Trái Test 12.11 (xo,ce) &amp; Ma trận R346-350: mở được /headcount/change/request/wayfair/new, mặc định MerchBPO, DOM chứa 21 SOW / 29 Cost Center.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="has_issue" data-search="lâm wayfair icompton.wayfair gpre global click2ship cannot print shipping docs - eu - slide shift global click2ship - t2 - mandarin - day shift na click2ship (aps support) - mandarin - night shift na click2ship - night shift supplier ticket type - issue/bug - day shift supplier ticket type - issue/bug - mandarin - day shift home/navbar/quick search/footer hard-code sai cả headcount requests (chỉ xo/ce) và onboarding roadmap (chỉ xom); chưa gán partner.user_id. dropdown lộ trọn 10 bc (gồm 4 non merch + 2 merch do group_ids=[]); rls chặn được số liệu nhưng #19 báo page unavailable, #14 sai &#x27;headcound&#x27;, hở edit/share. tracker có 10 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. trái test 12.11 (xo,ce) &amp; ma trận r346-350: mở được /headcount/change/request/wayfair/new, mặc định merchbpo, dom chứa 21 sow / 29 cost center."><td class="num">31</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">icompton.wayfair</div><div class="sub">uid 16854 · Project · GPRE</div></td><td class="pj-col">Global Click2Ship</td><td><span class="bdg b-fail">Lộ 2 menu</span></td><td><span class="bdg b-fail">Lộ 10 BC</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">10d · M=0</span></td><td><span class="bdg b-fail">Mở form 200</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer hard-code sai cả Headcount Requests (chỉ XO/CE) và Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Dropdown lộ trọn 10 BC (gồm 4 Non Merch + 2 Merch do group_ids=[]); RLS chặn được số liệu nhưng #19 báo Page unavailable, #14 sai &#x27;Headcound&#x27;, hở Edit/Share. Tracker có 10 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. Trái Test 12.11 (xo,ce) &amp; Ma trận R346-350: mở được /headcount/change/request/wayfair/new, mặc định MerchBPO, DOM chứa 21 SOW / 29 Cost Center.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="has_issue" data-search="lâm wayfair jmelgar.wayfair gpre eu order support - slide shift ship speed/method change - shipped - night shift eu order support - slide shift ship speed/method change - shipped - night shift home/navbar/quick search/footer hard-code sai cả headcount requests (chỉ xo/ce) và onboarding roadmap (chỉ xom); chưa gán partner.user_id. dropdown lộ trọn 10 bc (gồm 4 non merch + 2 merch do group_ids=[]); rls chặn được số liệu nhưng #19 báo page unavailable, #14 sai &#x27;headcound&#x27;, hở edit/share. tracker có 14 dòng nhưng assigned month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. trái test 12.11 (xo,ce) &amp; ma trận r346-350: mở được /headcount/change/request/wayfair/new, mặc định merchbpo, dom chứa 21 sow / 29 cost center."><td class="num">32</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">jmelgar.wayfair</div><div class="sub">uid 16855 · Project · GPRE</div></td><td class="pj-col">EU Order Support - Slide Shift<br>Ship Speed/Method Change - Shipped - Night Shift</td><td><span class="bdg b-fail">Lộ 2 menu</span></td><td><span class="bdg b-fail">Lộ 10 BC</span></td><td><span class="bdg b-pass">Đúng (80+)</span></td><td><span class="bdg b-warn">14d · M=0</span></td><td><span class="bdg b-fail">Mở form 200</span></td><td><span class="bdg b-pass">2026 Chuẩn</span></td><td><span class="bdg b-fail">Lộ menu</span></td><td><span class="bdg b-warn">Thiếu Xóa</span></td><td class="note-col">Home/Navbar/Quick Search/Footer hard-code sai cả Headcount Requests (chỉ XO/CE) và Onboarding Roadmap (chỉ XOM); chưa gán partner.user_id. Dropdown lộ trọn 10 BC (gồm 4 Non Merch + 2 Merch do group_ids=[]); RLS chặn được số liệu nhưng #19 báo Page unavailable, #14 sai &#x27;Headcound&#x27;, hở Edit/Share. Tracker có 14 dòng nhưng Assigned Month = 0 do dữ liệu gốc project.task trống assigned_date / process_id. Trái Test 12.11 (xo,ce) &amp; Ma trận R346-350: mở được /headcount/change/request/wayfair/new, mặc định MerchBPO, DOM chứa 21 SOW / 29 Cost Center.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="login_fail" data-search="lâm wayfair mlo2.wayfair non merch cgf shipper portal origin operation cgf shipper portal - t1 - day shift cgf shipper portal - t1 - mandarin - day shift origin operation active trên prod (uid=16856), khác mật khẩu chuẩn cennos2026. kiểm tra db: phạm vi group/project/process khớp 100% test 12.11; chịu lỗi chung p0-1/p0-2/p0-3 cụm wayfair."><td class="num">33</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">mlo2.wayfair</div><div class="sub">uid 16856 · Project · Non Merch</div></td><td class="pj-col">CGF Shipper Portal<br>Origin Operation</td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td class="note-col">Active trên Prod (uid=16856), khác mật khẩu chuẩn Cennos2026. Kiểm tra DB: phạm vi Group/Project/Process khớp 100% Test 12.11; chịu lỗi chung P0-1/P0-2/P0-3 cụm Wayfair.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="login_fail" data-search="lâm wayfair sarcasey.wayfair gpre eu order support - slide shift eu order support - slide shift active trên prod (uid=16857), khác mật khẩu chuẩn cennos2026. kiểm tra db: phạm vi group/project/process khớp 100% test 12.11; chịu lỗi chung p0-1/p0-2/p0-3 cụm wayfair."><td class="num">34</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">sarcasey.wayfair</div><div class="sub">uid 16857 · Process · GPRE</div></td><td class="pj-col">EU Order Support - Slide Shift</td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td class="note-col">Active trên Prod (uid=16857), khác mật khẩu chuẩn Cennos2026. Kiểm tra DB: phạm vi Group/Project/Process khớp 100% Test 12.11; chịu lỗi chung P0-1/P0-2/P0-3 cụm Wayfair.</td></tr><tr data-owner="Lâm" data-cluster="Wayfair" data-flag="login_fail" data-search="lâm wayfair zwang7.wayfair non merch comp intel - us comp intel - us active trên prod (uid=16858), khác mật khẩu chuẩn cennos2026. kiểm tra db: phạm vi group/project/process khớp 100% test 12.11; chịu lỗi chung p0-1/p0-2/p0-3 cụm wayfair."><td class="num">35</td><td><span class="ow ow-lam">Lâm</span><div class="sub">Wayfair</div></td><td><div class="login">zwang7.wayfair</div><div class="sub">uid 16858 · Process · Non Merch</div></td><td class="pj-col">Comp Intel - US</td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td><span class="bdg b-warn">Khác MK</span></td><td class="note-col">Active trên Prod (uid=16858), khác mật khẩu chuẩn Cennos2026. Kiểm tra DB: phạm vi Group/Project/Process khớp 100% Test 12.11; chịu lỗi chung P0-1/P0-2/P0-3 cụm Wayfair.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Báo cáo kiểm tra xác thực Phân quyền &amp; Hiển thị Customer Portal CENNOS ngày 11/12/2026 · Môi trường Production (partners.cennext.com) · 100% chế độ chỉ đọc (Read-Only), không thay đổi dữ liệu hệ thống.
+  </div>
+</main>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" onclick="if(event.target===this) closeLB()">
+  <div class="lb-top">
+    <div>
+      <div class="lb-cap" id="lb-t"></div>
+      <div class="lb-sub" id="lb-d"></div>
+    </div>
+    <div class="lb-btns">
+      <button class="lb-btn" onclick="stepLB(-1)">← Trước</button>
+      <button class="lb-btn" onclick="stepLB(1)">Sau →</button>
+      <button class="lb-btn" onclick="closeLB()">Đóng (ESC)</button>
+    </div>
+  </div>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<script>
+const LB_DATA = [{"src": "ANH_TEST_CUSTOMER_1112/02_WF_Evanzura_Home_WrongMenus_1112.png", "title": "Ảnh 02 · P0-1 · Wayfair · Home & Navbar (VDX)", "desc": "evanzura.wayfair — Hard-code trong View #2252 & #2254: lộ cả Headcount Requests (chỉ XO/CE) và Onboarding Roadmap (chỉ XOM)"}, {"src": "ANH_TEST_CUSTOMER_1112/03_WF_Evanzura_QuickSearch_WrongPills_1112.png", "title": "Ảnh 03 · P0-1 · Wayfair · Quick Navigation (VDX)", "desc": "evanzura.wayfair — Bấm kính lúp góc phải: thanh Quick Navigation cũng hard-code 3 nút Headcount Requests, New Headcount Request và Onboarding Roadmap"}, {"src": "ANH_TEST_CUSTOMER_1112/04_WF_Evanzura_HCR_List_Exposed_1112.png", "title": "Ảnh 04 · P0-1 · Wayfair · Trang danh sách HCR (VDX)", "desc": "evanzura.wayfair — Mở trực tiếp /headcount/change/request (HTTP 200) kèm nút + New Request trái Test 12.11 (xo,ce) & Ma trận R346-350"}, {"src": "ANH_TEST_CUSTOMER_1112/05_WF_Icompton_HCR_Form_Exposed_1112.png", "title": "Ảnh 05 · P0-1 · Wayfair · Form HCR Wayfair (VDX)", "desc": "icompton.wayfair (1 PJ GPRE) — Mở /headcount/change/request/wayfair/new: mặc định MerchBPO + DOM chứa 21 SOW, 29 Cost Center, 31 Journey"}, {"src": "ANH_TEST_CUSTOMER_1112/06_CE_Carolyn_Onboarding_Exposed_1112.png", "title": "Ảnh 06 · P0-1 · CE · Lộ menu Onboarding (VDX)", "desc": "Carolyn.citylightssf.com — CE (10/10 TK) vẫn thấy menu Onboarding trên Navbar/Footer/Home/Quick Search, bấm vào chỉ ra trang chặn not available"}, {"src": "ANH_TEST_CUSTOMER_1112/07_WF_Evanzura_Reports_Dropdown_1112.png", "title": "Ảnh 07 · P0-2 · Wayfair · Dropdown lộ 10 báo cáo (VDX)", "desc": "evanzura.wayfair (GPRE) — 11 báo cáo con trên tableau.report để group_ids=[] nên lộ 6 báo cáo Merch/Non Merch + sai chính tả 'Headcound'"}, {"src": "ANH_TEST_CUSTOMER_1112/08_WF_Evanzura_NonMerch_PageUnavailable_1112.png", "title": "Ảnh 08 · P0-2 · Wayfair · Link Tableau hỏng #19 (Tableau)", "desc": "evanzura.wayfair — Bấm 'Wayfair - Non Merch - Headcount Overview' (#19) trả lỗi 'Page unavailable — The content you are looking for doesn't exist'"}, {"src": "ANH_TEST_CUSTOMER_1112/09_WF_Evanzura_Merch_QuickStats_Blank_1112.png", "title": "Ảnh 09 · P0-2 · Wayfair · Xác minh RLS Merch (Trung thực)", "desc": "evanzura.wayfair — Mở 'Wayfair - Merch - Quick Stats' (#9): xác nhận RLS chặn được số liệu Merch (không lộ số), nhưng hiện màn hình rỗng gây rối"}, {"src": "ANH_TEST_CUSTOMER_1112/10_CE_Carolyn_CE03_GroupDropdown_1112.png", "title": "Ảnh 10 · P0-2 · CE · CE03 mặc định sai Group (Tableau)", "desc": "Carolyn.citylightssf.com — Lưu mặc định '(Furniture of America Ecommerce)' (lộ tên khách khác) & chưa tick City Lights (dù RLS chỉ có City Lights) → KPI trắng"}, {"src": "ANH_TEST_CUSTOMER_1112/11_CE_Carolyn_CE03_TEST_DraftSheets_1112.png", "title": "Ảnh 11 · P0-2 · CE · Sót 'CE03 TEST' & tab nháp (VDX/TB)", "desc": "Carolyn.citylightssf.com — Báo cáo thử nghiệm 'CE03 TEST' (#21) còn trên Production cho cả 10 TK CE, lộ tab nháp 'Actual quality by time (2)' & 'Sheet 31'"}, {"src": "ANH_TEST_CUSTOMER_1112/12_XO_Teresa_Utilization_BrokenDate_1112.png", "title": "Ảnh 12 · P0-2 · Xometry · Lỗi Utilization #17 (Tableau)", "desc": "teresa.thomasnet — Xometry Utilization Report (#17) lỗi dải ngày ngược 11/11/2026 - 11/03/2026 (0 working days) làm vỡ/mất toàn bộ số KPI"}, {"src": "ANH_TEST_CUSTOMER_1112/13_XO_Teresa_Tableau_EditTooltip_1112.png", "title": "Ảnh 13 · P0-2 · Cả 3 cụm · Thanh Edit/Share Tableau (Tableau)", "desc": "teresa.thomasnet — Thanh công cụ Tableau nhúng mở nút 'Edit' đang hoạt động ('Make and save changes to this view'), Save Custom View, Watch, Share"}, {"src": "ANH_TEST_CUSTOMER_1112/14_API_Customer_GPS_Recruitment_Proof_1112.png", "title": "Ảnh 14 · P0-3 · Bảo mật API JSON-RPC (VDX)", "desc": "Bằng chứng gọi JSON-RPC trực tiếp từ phiên Teresa (XOM) & Carolyn (CE): đọc trọn 36.567 dòng z.cennos.gps.metric.review + RWCD connes.recruitment (59/61 model khác an toàn)"}, {"src": "ANH_TEST_CUSTOMER_1112/15_CE_Veronica_Timesheet_ExtraPhotoshop_1112.png", "title": "Ảnh 15 · P0-4 · CE · Veronica lộ Photoshop (CENNOS)", "desc": "veronica.luluandgeorgia.com — Gán dư Project Photoshop sai Test 12.11 (R35) → lộ 65/80 dòng đầu Public Timesheet (2.965 vs 1.565 dòng nhóm Data Entry)"}, {"src": "ANH_TEST_CUSTOMER_1112/16_CE_Veronica_WC_Ticket_ExtraPhotoshop_1112.png", "title": "Ảnh 16 · P0-4 · CE · Veronica lộ trên WC & Ticket (CENNOS)", "desc": "veronica.luluandgeorgia.com — Bằng chứng ghép 2 màn hình: dropdown Working Calendar (PROJECT) & Submit a Ticket (Related Process) đều lộ dư Photoshop"}, {"src": "ANH_TEST_CUSTOMER_1112/17_XO_Chris_Onboarding_Missing_1112.png", "title": "Ảnh 17 · P1-1 · Xometry · Thiếu Onboarding (CENNOS)", "desc": "chris.thomasnet — Báo 'not available' do bảng onboarding.roadmap chưa có dữ liệu cho 2 Project Freelister & TMS - Product Data Solution (ảnh hưởng 8/19 TK Khánh)"}, {"src": "ANH_TEST_CUSTOMER_1112/18_XO_Teresa_Onboarding_Working_2of3_1112.png", "title": "Ảnh 18 · P1-1 · Xometry · Onboarding chạy tốt 2/3 PJ (CENNOS)", "desc": "teresa.thomasnet — Trang Onboarding Roadmap hoạt động chuẩn (5 ngày, 20 bài học) nhưng chỉ có 2/3 Project (Advertiser Accounts & Support, thiếu Freelister)"}, {"src": "ANH_TEST_CUSTOMER_1112/19_XO_Teresa_ProjectTracker_BlankFields_1112.png", "title": "Ảnh 19 · P1-2 · Xometry · Dữ liệu Task trống Date (CENNOS)", "desc": "teresa.thomasnet — Kiểm tra DB gốc project.task: 0/100 Task có assigned_date & 73/100 trống process_id → dropdown Assigned Month rỗng 0 lựa chọn trên 13/32 TK"}, {"src": "ANH_TEST_CUSTOMER_1112/01_XO_Teresa_Home_1112.png", "title": "Ảnh 01 · Cấu hình · Home & CENNOS Contact (CENNOS)", "desc": "teresa.thomasnet — Menu Xometry đầy đủ; QWeb View #2257 đọc sales_user (partner.user_id) nhưng 0/35 Customer Partner được gán Account Manager"}, {"src": "ANH_TEST_CUSTOMER_1112/20_XO_Teresa_PublicTimesheet_Overflow_1112.png", "title": "Ảnh 20 · Cải tiến UI · Public Timesheet 3.087px (VDX)", "desc": "teresa.thomasnet — Quyền cách ly Đạt 100% (Agent Name là cấu hình chủ đích Public Field Rules); bảng 19 cột rộng 3.087px bị cắt chữ cột mép phải"}, {"src": "ANH_TEST_CUSTOMER_1112/21_XO_Teresa_Tickets_NoDelete_1112.png", "title": "Ảnh 21 · P1-3 · Tickets thiếu quyền Xóa (VDX/Nghiệp vụ)", "desc": "teresa.thomasnet — Giao diện Ticket Dashboard sạch, đủ 7 loại ticket; đối chiếu Ma trận R353 (Xóa = CT) thì QWeb View #2036 (has_del=False) & ACL#339 (R---) chưa có Xóa"}, {"src": "ANH_TEST_CUSTOMER_1112/22_PASS_XO_Rita_ProcessIsolation_WC_Tableau_1112.png", "title": "Ảnh 22 · ĐẠT CHUẨN · Rita 1 Process (WC & Tableau RLS)", "desc": "rita.thomasnet (chỉ 1 Process Display Ad) — Cách ly 100% không lộ 3 Video Process trên cả Working Calendar 2026 (hết '- 2027') và Tableau RLS (32h vs 5.456h Teresa)"}];
+let lbIdx = 0;
+
+function openLB(i) {
+  lbIdx = i;
+  renderLB();
+  document.getElementById('lb').classList.add('open');
+}
+function closeLB() {
+  document.getElementById('lb').classList.remove('open');
+}
+function stepLB(delta) {
+  lbIdx = (lbIdx + delta + LB_DATA.length) % LB_DATA.length;
+  renderLB();
+}
+function renderLB() {
+  const item = LB_DATA[lbIdx];
+  document.getElementById('lb-img').src = item.src;
+  document.getElementById('lb-t').textContent = (lbIdx + 1) + '/' + LB_DATA.length + ' · ' + item.title;
+  document.getElementById('lb-d').textContent = item.desc;
+}
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lb');
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLB();
+  if (e.key === 'ArrowLeft') stepLB(-1);
+  if (e.key === 'ArrowRight') stepLB(1);
+});
+
+document.querySelectorAll('#gal-filters .fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#gal-filters .fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const g = btn.dataset.g;
+    document.querySelectorAll('#gal-grid .shot-card').forEach(card => {
+      const tags = (card.dataset.tags || '').split(' ');
+      card.style.display = (g === 'all' || tags.includes(g)) ? '' : 'none';
+    });
+  });
+});
+
+let accFilter = 'all';
+function applyAccFilter() {
+  const q = (document.getElementById('acc-search').value || '').trim().toLowerCase();
+  let shown = 0;
+  const rows = document.querySelectorAll('#acc-table tbody tr');
+  rows.forEach(tr => {
+    const ow = tr.dataset.owner;
+    const fl = tr.dataset.flag;
+    const blob = tr.dataset.search || '';
+    const matchF = (accFilter === 'all') || (ow === accFilter) || (fl === accFilter);
+    const matchQ = (!q) || blob.includes(q);
+    const vis = matchF && matchQ;
+    tr.style.display = vis ? '' : 'none';
+    if (vis) shown++;
+  });
+  document.getElementById('acc-cnt').textContent = 'Đang hiện: ' + shown + ' / ' + rows.length + ' TK';
+}
+document.querySelectorAll('#acc-filters .fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#acc-filters .fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    accFilter = btn.dataset.f;
+    applyAccFilter();
+  });
+});
+document.getElementById('acc-search').addEventListener('input', applyAccFilter);
+</script>
+</body>
+</html>
